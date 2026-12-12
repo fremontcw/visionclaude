@@ -320,8 +320,9 @@ Bun.serve({
 
     // ── Token endpoint (localhost only — so user can grab it) ────────
     if (url.pathname === '/token') {
-      const reqHost = req.headers.get('host') ?? ''
-      const isLocal = reqHost.startsWith('localhost') || reqHost.startsWith('127.0.0.1')
+      // Peer address, not the Host header: any LAN client can send "Host: localhost"
+      const peerAddress = server.requestIP(req)?.address ?? ''
+      const isLocal = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(peerAddress)
       if (!isLocal) {
         return Response.json({ error: 'token only available from localhost' }, { status: 403 })
       }
