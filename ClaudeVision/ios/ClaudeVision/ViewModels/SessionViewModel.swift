@@ -84,6 +84,19 @@ class SessionViewModel: ObservableObject {
             .receive(on: RunLoop.main)
             .assign(to: &$isConnected)
 
+        // A reply sent while the socket is down is lost, so stop waiting for it
+        bridge.$isConnected
+            .dropFirst()
+            .filter { !$0 }
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                guard let self, self.isProcessing else { return }
+                self.isProcessing = false
+                self.state = .idle
+                self.errorMessage = "Connection dropped while waiting for Claude. Ask again."
+            }
+            .store(in: &cancellables)
+
         bridge.$mode
             .receive(on: RunLoop.main)
             .assign(to: &$connectionMode)

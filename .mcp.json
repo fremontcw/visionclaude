@@ -2,7 +2,10 @@
   "mcpServers": {
     "visionclaude": {
       "command": "bun",
-      "args": ["run", "/Users/mrdulasolutions/Desktop/Claude Repo/VisionClaude/ClaudeVision/channel/server.ts"]
+      "args": [
+        "run",
+        "/Users/chuck/work/meta_glasses/visionclaude/ClaudeVision/channel/server.ts"
+      ]
     }
   }
 }
