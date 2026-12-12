@@ -320,9 +320,12 @@ Bun.serve({
 
     // ── Token endpoint (localhost only — so user can grab it) ────────
     if (url.pathname === '/token') {
-      // Peer address, not the Host header: any LAN client can send "Host: localhost"
+      // Peer address stops LAN clients that fake "Host: localhost"; the exact Host match
+      // and no-Origin rule stop a web page on this Mac reaching us by DNS rebinding
       const peerAddress = server.requestIP(req)?.address ?? ''
-      const isLocal = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(peerAddress)
+      const isLoopbackPeer = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(peerAddress)
+      const isLoopbackHost = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)
+      const isLocal = isLoopbackPeer && isLoopbackHost && !req.headers.has('origin')
       if (!isLocal) {
         return Response.json({ error: 'token only available from localhost' }, { status: 403 })
       }
